@@ -13,7 +13,7 @@ To write a Python program to detect the lines using Hough Transform.
 * Apply the Hough Transform using cv2.HoughLines() to detect straight lines.
 * Draw the detected lines on the original image using cv2.line().
 * Display the input image and final output image using Matplotlib.
-* 
+  
 ## PROGRAM :
 ```
 import cv2
@@ -56,16 +56,23 @@ lines = cv2.HoughLinesP(edges, 1, np.pi / 180, 100, minLineLength=50, maxLineGap
 ```
 ```
 result = image.copy()
-h, w = image.shape[:2]
 
-if lines is not None:
-    selected = lines[:3]
+# Detect green leaves
+hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+lower = np.array([25, 30, 30])
+upper = np.array([100, 255, 255])
+mask = cv2.inRange(hsv, lower, upper)
 
-    for line in selected:
-        x1, y1, x2, y2 = map(int, line.reshape(-1))
-        cv2.line(result, (x1-500, y1-500), (x2+500, y2+500), (0,0,255), 8)
+# Detect leaf outlines
+edges = cv2.Canny(mask, 50, 150)
+contours, _ = cv2.findContours(edges, cv2.RETR_LIST,
+                               cv2.CHAIN_APPROX_SIMPLE)
+
+# Draw outlines in red
+cv2.drawContours(result, contours, -1, (0, 0, 255), 2)
 
 plt.imshow(cv2.cvtColor(result, cv2.COLOR_BGR2RGB))
+plt.title("HOUGH-TRANSFORM")
 plt.axis('off')
 plt.show()
 ```
@@ -84,8 +91,7 @@ plt.show()
 <img width="571" height="475" alt="image" src="https://github.com/user-attachments/assets/55c5d6e2-9347-488d-be57-02242719345a" />
 
 
-
-<img width="401" height="435" alt="image" src="https://github.com/user-attachments/assets/d64a5f04-8d9f-4fee-8c25-bed61805be1a" />
+<img width="351" height="440" alt="image" src="https://github.com/user-attachments/assets/656eb247-269b-46ea-a171-05918d7e0eab" />
 
 
 
